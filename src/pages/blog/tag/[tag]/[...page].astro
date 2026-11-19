@@ -45,6 +45,7 @@ const { tag } = Astro.params;
 <BaseLayout
   title={`Blog Tag: ${tag} | James Coombs`}
   sideBarActiveItemID="blog"
+  noindex={true}
 >
   <header class="mb-8">
     <h1 class="text-3xl w-full font-bold">Tag: #{tag}</h1>

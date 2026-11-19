@@ -15,7 +15,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => page !== "https://james-coombs.com/blog/tag/",
+      filter: (page) => !page.startsWith("https://james-coombs.com/blog/tag/"),
     }),
   ],
 });

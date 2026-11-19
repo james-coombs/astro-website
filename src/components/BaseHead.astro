@@ -6,6 +6,7 @@ export interface Props {
   description: string;
   image?: string;
   ogType?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -13,6 +14,7 @@ const {
   description,
   image = "/social-card.webp", // Default social image fallback
   ogType = "website",
+  noindex = false,
 } = Astro.props;
 
 // Canonical URL & Absolute Image Path
@@ -28,6 +30,7 @@ const socialImageURL = new URL(image, Astro.site);
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
+{noindex && <meta name="robots" content="noindex, follow" />}
 
 <!-- RSS Feed Auto-Discovery -->
 <link
