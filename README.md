@@ -13,7 +13,10 @@ This site is engineered specifically to ensure content is easily indexable, pars
 - **JSON-LD & Structured Data:** Implements `schema.org` (`Person`, `BlogPosting`, `WebSite`) microdata so AI agents and search engines understand authorship, entity relationships, and article contexts.
 - **Semantic HTML Structure:** Strict heading hierarchy (`h1`-`h3`), explicit landmark tags, and clean semantic markup for LLM content extraction.
 - **Rich Meta & Social Cards:** Comprehensive Open Graph (OG) and Twitter Card tags with dynamically configured canonical URLs.
-- **AI-Readable Content Pipelines:** Clean frontmatter schemas via Astro Content Collections ensuring structured parsing for indexing tools and RSS/sitemap feeds.
+- **Canonical URLs & Trailing Slash Policy:** Enforces `trailingSlash: "always"` in `astro.config.mjs` to prevent GitHub Pages redirect hops, with normalized trailing slashes across internal links, breadcrumbs, JSON-LD, and `public/llms.txt`.
+- **Crawl & Index Hygiene:** Excludes `/blog/tag/*` archive pages from the XML sitemap and marks them `noindex, follow` so search engines prioritize canonical pages and essays; `/blog/tag/` redirects to `/blog/`.
+- **AI-Readable Content Pipelines:** Clean frontmatter schemas via Astro Content Collections ensuring structured parsing for indexing tools, `llms.txt`, and RSS/sitemap feeds.
+- **Automated Post-Build SEO Auditing:** Runs `scripts/audit-links.mjs` automatically on `postbuild` to enforce zero internal redirects, strict trailing slashes, anchor hash formatting (`/page/#hash`), case-sensitive link resolution, canonical consistency, and sitemap/`robots.txt` integrity.
 
 ---
 
@@ -52,7 +55,9 @@ This site hosts writing, projects, and research on:
 │       └── deploy.yml            # GitHub Actions CI/CD workflow
 ├── .husky/
 │   └── pre-commit                # Git pre-commit hook (typecheck + lint-staged)
-├── public/                       # Static assets, favicons, & robots.txt
+├── public/                       # Static assets, favicons, robots.txt, llms.txt, & CNAME
+├── scripts/
+│   └── audit-links.mjs           # Post-build canonical link & SEO auditor
 ├── src/
 │   ├── components/               # Reusable Astro & UI components
 │   │   ├── HorizontalCard.astro  # Post and project card layout
@@ -72,9 +77,10 @@ This site hosts writing, projects, and research on:
 │       │   ├── [...page].astro   # Paginated blog index
 │       │   ├── [slug].astro      # Individual article view
 │       │   └── tag/
+│       │       ├── index.astro   # 301 redirect to /blog/
 │       │       └── [tag]/
-│       │           └── [...page].astro # Tag taxonomy filter pages
-│       └── rss.xml.js            # RSS feed generator
+│       │           └── [...page].astro # Tag taxonomy filter pages (noindex)
+│       └── rss.xml.ts            # RSS feed generator
 ├── astro.config.mjs              # Astro configuration & integrations
 ├── pnpm-workspace.yaml           # pnpm build permissions & overrides
 └── package.json                  # Dependencies, scripts, & metadata
@@ -91,7 +97,7 @@ Ensure Node.js (v20+) and `pnpm` are installed.
 
 ```bash
 # Clone repository
-git clone [https://github.com/james-coombs/astro-website.git](https://github.com/james-coombs/astro-website.git)
+git clone https://github.com/james-coombs/astro-website.git
 cd astro-website
 
 # Install dependencies
@@ -124,6 +130,12 @@ pnpm lint:fix
 
 # Format code with Prettier
 pnpm format
+
+# Audit built internal links, canonicals, sitemap, and robots.txt (runs automatically on postbuild)
+pnpm audit:links
+
+# Audit external links in the production build
+pnpm audit:external
 
 ```
 
